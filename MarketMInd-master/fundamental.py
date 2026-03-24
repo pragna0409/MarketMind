@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 
 # Load environment variables
-load_dotenv()
+load_dotenv(override=True)
 
 def perform_fundamental_analysis(symbol):
     # Initialize Groq client
@@ -23,7 +23,7 @@ def perform_fundamental_analysis(symbol):
     try:
         # Call Groq's chat completion API
         completion = client.chat.completions.create(
-            model="llama3-8b-8192",
+            model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=500,
             temperature=0.7

@@ -4,32 +4,37 @@ import os
 from dotenv import load_dotenv
 
 # Load environment variables
-load_dotenv()
+load_dotenv(override=True)
 
 def perform_sentiment_analysis(symbol):
     # Initialize Groq client
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        return {"error": "Groq API key not found in .env file"}
+        return {
+            "symbol": symbol,
+            "sentiment": "Neutral",
+            "headlines": ["Error: Groq API key not found in .env file"],
+            "error": "API Key Missing"
+        }
     
     client = Groq(api_key=api_key)
     
     # Prepare the prompt for sentiment analysis
     prompt = (
-        f"Perform a sentiment analysis for the stock symbol '{symbol}'. "
-        f"Provide an overall sentiment (Positive, Negative, or Neutral) and list 3 recent hypothetical headlines related to the stock with their individual sentiments. "
-        f"Format the response as follows:\n"
+        f"Analyze the current market sentiment for the stock symbol '{symbol}'. "
+        f"Provide an overall sentiment (Positive, Negative, or Neutral) and 3 key market takeaways or recent news summaries that contribute to this sentiment. "
+        f"Format the response precisely as follows:\n"
         f"Overall Sentiment: [Positive/Negative/Neutral]\n"
         f"Headlines:\n"
-        f"1. [Headline 1] - [Sentiment]\n"
-        f"2. [Headline 2] - [Sentiment]\n"
-        f"3. [Headline 3] - [Sentiment]"
+        f"1. [Key Takeaway 1] - [Sentiment]\n"
+        f"2. [Key Takeaway 2] - [Sentiment]\n"
+        f"3. [Key Takeaway 3] - [Sentiment]"
     )
     
     try:
         # Call Groq's chat completion API
         completion = client.chat.completions.create(
-            model="llama3-8b-8192",
+            model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=200,
             temperature=0.7
@@ -60,4 +65,9 @@ def perform_sentiment_analysis(symbol):
         return sentiment_data
     
     except Exception as e:
-        return {"error": f"Error performing sentiment analysis: {e}"}
+        return {
+            "symbol": symbol,
+            "sentiment": "Neutral",
+            "headlines": [f"Error: {str(e)}"],
+            "error": str(e)
+        }
