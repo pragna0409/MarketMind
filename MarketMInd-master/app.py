@@ -109,7 +109,9 @@ if symbol:
         with st.spinner(f"Fetching data for {symbol}..."):
             hist, info, news = historical.get_historical_data(symbol, time_frame, exchange)
             
-        if not hist.empty:
+        if hist is None or hist.empty:
+            st.warning(f"No trading data found for '{symbol}' on {exchange}. Please check the symbol and try again.", icon="⚠️")
+        else:
             # --- METRICS DASHBOARD ---
             st.markdown("### 📊 Metrics Dashboard")
             m1, m2, m3, m4 = st.columns(4)
